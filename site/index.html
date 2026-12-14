@@ -16,6 +16,12 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .app{max-width:560px;margin:0 auto;padding:0 16px 170px}
+[data-ean]:not([data-ok]){background:radial-gradient(circle at 30% 25%,#ffffffb0,transparent 62%),var(--c)!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.emo{display:inline-block;line-height:1;filter:drop-shadow(0 3px 4px #0003);animation:pop .55s cubic-bezier(.3,1.6,.5,1) both,flota 3.2s ease-in-out .6s infinite}
+.im .emo{font-size:46px}.th .emo{font-size:26px}
+@keyframes pop{from{transform:scale(.2) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes flota{50%{transform:translateY(-3px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.emo{animation:none}}
 img.ft-img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}
 .im,.th{overflow:hidden;position:relative;background-size:cover!important;background-position:center!important}
 #intro{position:fixed;inset:0;background:#1f2618cc;z-index:20;display:grid;place-items:center;padding:16px}
@@ -279,7 +285,7 @@ const PX='https://images.pexels.com/photos/',PQ='?auto=compress&cs=tinysrgb&w=24
 const FCAT={'Almacén':'8108188/pexels-photo-8108188.jpeg','Bebidas':'26791665/pexels-photo-26791665/free-photo-of-botellas-beber-bebida-vista-superior.jpeg','Lácteos y frescos':'5953682/pexels-photo-5953682.jpeg','Carnes':'28881694/pexels-photo-28881694/free-photo-of-carnes-crudas-variadas-en-una-encimera-de-cocina-rustica.jpeg','Frutas y verduras':'3987348/pexels-photo-3987348.jpeg','Congelados':'5498222/pexels-photo-5498222.jpeg','Panadería y galletitas':'4716795/pexels-photo-4716795.jpeg','Limpieza':'5217888/pexels-photo-5217888.jpeg','Perfumería e higiene':'28994652/pexels-photo-28994652/free-photo-of-como-aplicar-locion-de-una-botella-rosa-en-las-manos.jpeg','Bebés':'6849268/pexels-photo-6849268.jpeg','Mascotas':'34952078/pexels-photo-34952078/free-photo-of-primer-plano-de-la-textura-de-las-croquetas-de-alimento-seco-para-perros.jpeg','Hogar y almacenamiento':'4856504/pexels-photo-4856504.jpeg','Bazar, ropa y otros':'5514723/pexels-photo-5514723.jpeg'};
 const fcat=s=>FCAT[s]?PX+FCAT[s]+PQ:'';
 const ini=p=>{const w=(p[2]||p.nm).replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,'').trim().split(/\s+/);return(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
-const tile=(cls,p)=>`<div class="${cls}" data-ean="${esc(p[0])}" style="background:${COL[p[3]]} url('${fcat(p[3])}')"><span class="ini">${esc(ini(p))}</span></div>`;
+const tile=(cls,p)=>`<div class="${cls}" data-ean="${esc(p[0])}" style="--c:${COL[p[3]]}"><span class="emo">${p[5]||'🛒'}</span></div>`;
 
 const ING={papa:/^papas? (negra|blanca|cepillada|comun|x ?kg|elegida)/,cebolla:/^cebolla (comercial|x kg|granel|elegida|superior)/,picada:/^carne picada (comun|especial|vacuna)|^picada (especial|comun)/,arroz:/^arroz largo fino.*1 ?k/,rallado:/^queso rallado/,pollo:/^pollo (fresco|entero)/,zanahoria:/^zanahoria (x ?kg|elegida)/,tomate:/^tomate (redo|redondo|perita elegid)/,calabaza:/^(calabaza|zapallo anco|anco)\b/,huevos:/^huevo (bco|blanco|color)/,cremoso:/^queso cremoso|^qso.*cremoso/,milanesas:/milanesa.*pollo/,lentejas:/^lentejas secas/,harina:/harina.*\b000\b/,yerba:/^yerba mate.*1 ?kg/,tapas:/tapa.*empanada/,leche:/^leche.*entera/,triturado:/tomate tritur/,fideos:/^(fid|fideo)/,manteca:/^manteca/,lechuga:/^lechuga/,atun:/^atun/,panrallado:/^pan rallado/,aceite:/^aceite.*girasol/,higienico:/higien/,detergente:/^detergente/};
 const R=[['Milanesas con puré',[['milanesas',1],['papa',1.5],['leche',.25],['manteca',.25]]],['Fideos con tuco',[['fideos',1],['triturado',1],['cebolla',.25],['picada',.5],['rallado',.5]]],['Arroz con pollo',[['arroz',.5],['pollo',1.2],['cebolla',.25],['zanahoria',.25],['tomate',.25]]],['Guiso de lentejas',[['lentejas',2],['cebolla',.25],['zanahoria',.25],['papa',.5],['triturado',1]]],['Tarta de calabaza',[['harina',.3],['calabaza',1],['huevos',.25],['cremoso',.2],['cebolla',.25]]],['Empanadas de carne',[['tapas',2],['picada',.5],['cebolla',.5],['huevos',.17]]],['Albóndigas con arroz',[['picada',.75],['panrallado',.2],['huevos',.08],['triturado',1],['arroz',.5]]],['Ensalada completa con atún',[['lechuga',.5],['tomate',.5],['zanahoria',.25],['huevos',.33],['atun',1]]],['Pollo al horno con papas',[['pollo',1.5],['papa',1.5]]]];
@@ -407,7 +413,7 @@ function drawTop(){
 // Fotos: Open Food Facts por código de barras, con caché en el navegador
 let FOT={};try{FOT=JSON.parse(localStorage.getItem('changuito-fotos')||'{}')}catch(e){}
 const colaF=[];let activos=0,guardarF=0;
-const ponerFoto=(el,u)=>{if(!u||el.dataset.ok)return;const im=new Image();im.className='ft-img';im.alt='';im.onload=()=>{el.dataset.ok=1;el.textContent='';el.style.backgroundImage='none';el.appendChild(im)};im.src=u};
+const ponerFoto=(el,u)=>{if(!u||el.dataset.ok)return;const im=new Image();im.className='ft-img';im.alt='';im.onload=()=>{el.dataset.ok=1;el.textContent='';el.style.background='#fff';el.appendChild(im)};im.src=u};
 function sigF(){while(activos<4&&colaF.length){const[e]=colaF.shift();activos++;
   fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=image_front_small_url').then(r=>r.ok?r.json():{}).then(j=>j.product&&j.product.image_front_small_url||'').catch(()=>null).then(u=>{activos--;if(u!==null){FOT[e]=u;clearTimeout(guardarF);guardarF=setTimeout(()=>{try{localStorage.setItem('changuito-fotos',JSON.stringify(FOT))}catch(x){}},800)}if(u)document.querySelectorAll(`[data-ean="${CSS.escape(e)}"]`).forEach(el=>ponerFoto(el,u));sigF()})}}
 const obsF='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const x of es){if(!x.isIntersecting)continue;obsF.unobserve(x.target);const e=x.target.dataset.ean;if(e in FOT)ponerFoto(x.target,FOT[e]);else if(/^\d{8,14}$/.test(e)&&!colaF.some(c=>c[0]===e)){colaF.push([e]);sigF()}}},{rootMargin:'200px'}):null;
