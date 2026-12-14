@@ -125,3 +125,19 @@ json.dump({'fecha':fecha_txt,'cadenas':chains,'suc':[[ci[s['c']],s['n'][:40],s['
 with open(os.path.join(OUT,'productos.json'),'w') as f:
     f.write('[\n'+',\n'.join(json.dumps(p[:5]+[p[6]],ensure_ascii=False,separators=(',',':')) for p in P)+'\n]')
 print('Listo:',OUT)
+
+# Empaqueta la extensión de PedidosYa para que la app la ofrezca para descargar.
+def _png(s):
+    import zlib,struct
+    c=s/2;filas=b''
+    for y in range(s):
+        filas+=b'\x00'+b''.join(bytes((0xa6,0xcb,0x52,255)) if ((x+.5-c)**2+(y+.5-c)**2)**.5<s*.32 else bytes((0x36,0x43,0x2a,255)) for x in range(s))
+    ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+    return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',s,s,8,6,0,0,0))+ch(b'IDAT',zlib.compress(filas))+ch(b'IEND',b'')
+EXT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','extension')
+if os.path.isdir(EXT):
+    with zipfile.ZipFile(os.path.join(os.path.dirname(os.path.abspath(OUT)),'changuito-pedidosya.zip'),'w',zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(os.listdir(EXT)):
+            if not f.endswith('.png'):z.write(os.path.join(EXT,f),f)
+        for s in (48,128):z.writestr(f'icono{s}.png',_png(s))
+    print('Extensión empaquetada')
