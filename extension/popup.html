@@ -3,25 +3,37 @@
 <head>
 <meta charset="utf-8">
 <style>
-body{width:290px;margin:0;font:14px/1.4 system-ui,sans-serif;background:#f4f1ea;color:#1f2618}
+body{width:300px;margin:0;font:14px/1.4 system-ui,sans-serif;background:#f4f1ea;color:#1f2618}
 header{background:#36432a;color:#fff;padding:12px 14px;font-weight:700;font-size:16px}
 header span{color:#a6cb52}
 main{padding:12px 14px}
 p{margin:0 0 8px}
 small{color:#5b6150}
+h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#5b6150}
+label{display:block;font-size:13px;margin:6px 0}
+input[type=text]{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d8dcc7;border-radius:10px;font:14px system-ui}
 a,button{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:8px;border-radius:999px;border:0;font:600 14px system-ui;text-align:center;text-decoration:none;cursor:pointer}
-a{background:#a6cb52;color:#1f2618}
-button{background:#fff;color:#36432a;border:1px solid #d8dcc7}
+.si{background:#a6cb52;color:#1f2618}
+.no{background:#fff;color:#36432a;border:1px solid #d8dcc7}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e4e1d6;font-size:13px}
+li button{width:auto;margin:0;padding:0 6px;background:none;color:#9a3d00;font-size:12px}
 </style>
 </head>
 <body>
-<header>Chang<span>uito</span> · PedidosYa</header>
+<header>Chang<span>uito</span></header>
 <main>
-  <p id="estado">Cargando…</p>
-  <p><small>Abrí PedidosYa, iniciá sesión vos y recorré las góndolas. La extensión solo lee los precios que ves en pantalla: no compra ni toca tu carrito.</small></p>
-  <a href="https://www.pedidosya.com.ar/" target="_blank">Ir a PedidosYa</a>
-  <a href="https://bchanguito.github.io/Changuito/" target="_blank">Abrir Changuito</a>
-  <button id="borrar">Borrar precios leídos</button>
+  <div id="leer">
+    <h4>Esta página</h4>
+    <label>Nombre del comercio<input type="text" id="nombre"></label>
+    <label><input type="checkbox" id="mayorista"> Es un mayorista (detecta precios por bulto)</label>
+    <button class="si" id="btnLeer">Leer precios de esta página</button>
+    <p><small>Usalo en la tienda online de un mayorista (Maxiconsumo, Diarco, Vital, Yaguar, Makro…). Si te pide elegir sucursal o iniciar sesión, hacelo vos primero. En PedidosYa lee solo.</small></p>
+  </div>
+  <h4>Precios guardados</h4>
+  <ul id="lista"><li>Cargando…</li></ul>
+  <a class="si" href="https://bchanguito.github.io/Changuito/" target="_blank">Abrir Changuito con estos precios</a>
+  <button class="no" id="borrar">Borrar todos los precios leídos</button>
 </main>
 <script src="popup.js"></script>
 </body>

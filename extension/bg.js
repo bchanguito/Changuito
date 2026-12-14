@@ -46,9 +46,21 @@ function mejorSuper(p, cerca, cadenas) {
   return m;
 }
 
-async function comparar(items) {
+// Precios leídos, por comercio: { "PedidosYa Market": {precios, nombres, fecha, app, mayorista, host}, ... }
+async function tiendas() {
+  const { tiendas = {}, pya } = await chrome.storage.local.get(['tiendas', 'pya']);
+  if (pya && !tiendas['PedidosYa Market']) { // datos de la versión 0.1
+    tiendas['PedidosYa Market'] = { ...pya, app: true, mayorista: false };
+    await chrome.storage.local.set({ tiendas }); await chrome.storage.local.remove('pya');
+  }
+  return tiendas;
+}
+
+async function comparar(items, T) {
+  T = T || { nombre: 'PedidosYa Market', app: true };
   const c = await catalogo(), cerca = await cadenasCerca();
-  const { pya = { precios: {}, nombres: {} } } = await chrome.storage.local.get('pya');
+  const todas = await tiendas();
+  const pya = todas[T.nombre] = Object.assign({ precios: {}, nombres: {} }, todas[T.nombre], { app: !!T.app, mayorista: !!T.mayorista });
   const out = [];
   for (const it of items) {
     const r = CHG.buscar(c.I, it.nombre);
@@ -59,15 +71,17 @@ async function comparar(items) {
     out.push({ id: it.id, ok: true, ean: p[0], desc: p[1], sup, pya: it.precio });
   }
   pya.fecha = Date.now();
-  await chrome.storage.local.set({ pya });
+  await chrome.storage.local.set({ tiendas: todas });
   return out;
 }
 
 chrome.runtime.onMessage.addListener((msg, _s, responder) => {
-  if (msg.tipo === 'comparar') { comparar(msg.items).then(responder, e => responder({ error: String(e) })); return true; }
+  if (msg.tipo === 'comparar') { comparar(msg.items, msg.tienda).then(responder, e => responder({ error: String(e) })); return true; }
   if (msg.tipo === 'ubic') { chrome.storage.local.set({ ubic: msg.ubic }); }
   if (msg.tipo === 'estado') {
-    chrome.storage.local.get(['pya', 'ubic']).then(responder); return true;
+    Promise.all([tiendas(), chrome.storage.local.get('ubic')]).then(([t, u]) => responder({ tiendas: t, ubic: u.ubic })); return true;
   }
-  if (msg.tipo === 'borrar') { chrome.storage.local.remove('pya').then(() => responder(true)); return true; }
+  if (msg.tipo === 'borrar') {
+    tiendas().then(t => { if (msg.nombre) delete t[msg.nombre]; else t = {}; return chrome.storage.local.set({ tiendas: t }); }).then(() => responder(true)); return true;
+  }
 });

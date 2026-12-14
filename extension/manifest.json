@@ -1,27 +1,50 @@
 {
   "manifest_version": 3,
-  "name": "Changuito para PedidosYa",
-  "version": "0.1.0",
-  "description": "Mientras mirás PedidosYa, te muestra si el mismo producto está más barato en el súper y guarda esos precios en Changuito.",
-  "permissions": ["storage", "unlimitedStorage"],
+  "name": "Changuito: PedidosYa y mayoristas",
+  "version": "0.2.0",
+  "description": "Mientras mirás PedidosYa o la tienda online de un mayorista, te muestra si el mismo producto está más barato en el súper y guarda esos precios en Changuito.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting"
+  ],
   "host_permissions": [
     "https://www.pedidosya.com.ar/*",
     "https://bchanguito.github.io/*"
   ],
-  "background": { "service_worker": "bg.js" },
+  "background": {
+    "service_worker": "bg.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://www.pedidosya.com.ar/*"],
-      "js": ["pya.js"],
-      "css": ["pya.css"],
+      "matches": [
+        "https://www.pedidosya.com.ar/*"
+      ],
+      "js": [
+        "lector.js"
+      ],
+      "css": [
+        "lector.css"
+      ],
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://bchanguito.github.io/Changuito/*"],
-      "js": ["sync.js"],
+      "matches": [
+        "https://bchanguito.github.io/Changuito/*"
+      ],
+      "js": [
+        "sync.js"
+      ],
       "run_at": "document_start"
     }
   ],
-  "action": { "default_popup": "popup.html", "default_title": "Changuito" },
-  "icons": { "48": "icono48.png", "128": "icono128.png" }
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Changuito"
+  },
+  "icons": {
+    "48": "icono48.png",
+    "128": "icono128.png"
+  }
 }
