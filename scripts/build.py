@@ -95,26 +95,8 @@ print(len(S),'sucursales,',len(prod),'productos')
 chains=sorted(set(s['c'] for s in S));ci={c:i for i,c in enumerate(chains)}
 nsuc=collections.Counter(s['c'] for s in S)
 def N(t):return unicodedata.normalize('NFD',t).encode('ascii','ignore').decode().lower()
-SEC=[
-('Bebés',r'\bpanal|bebe|baby|toallitas humed|mamadera|chupete|leche infantil|nutrilon|vital ?[0-9]|nan '),
-('Mascotas',r'\bperro|\bgato|mascota|piedras sanit|dog chow|cat chow|pedigree|whiskas|eukanuba|pro plan|sabrositos|dogui|gati\b'),
-('Bebidas',r'monster|red bull|amargo|gancia|frizze|clerico|smart water|vermouth|cinzano|campari|aperol|\bbot .* (ml|lt|cc)\b.*(tinto|blanco|rosado)|tinto|gaseosa|\bagua\b|cerveza|\bvino\b|jugo|soda|fernet|aperitivo|whisky|vodka|\bgin\b|sidra|champagne|espumante|isoton|energiz|powerade|gatorade|speed|coca|pepsi|sprite|7 ?up|fanta|levite|aquarius|baggio|cepita|ades\b|licor|ron\b|tonica|malbec|cabernet'),
-('Lácteos y frescos',r'qso|ricotta|leberwurst|tapa p/|pascualina|capeletti|capelettini|sorrentino|provo|feta|cheddar|leche|yog|queso|manteca|crema de leche|crema\b|dulce de leche|postre|flan|ricota|muzzarella|mozzarella|jamon|salame|fiambre|mortadela|salchich|huevo|tapas? (de )?(empanada|tarta|pascualina)|fideos frescos|ravioles|noquis|tapa de empan|margarina|leche cultivada|casancrem|untable|paleta coc|bondiola'),
-('Carnes',r'\bcarne|picada|nalga|cuadril|asado|vacio|matambre|bife|lomo\b|peceto|pollo|pechuga|suprema|milanesa|hamburgues|cerdo|chorizo|morcilla|merluza|pescado|filet|atun fresco|pata muslo|alitas'),
-('Frutas y verduras',r'\bpapa\b|papas? (negra|blanca|cepillada)|banana|manzana|naranja|mandarina|limon|pera\b|uva\b|tomate (redondo|perita|cherry)|cebolla|zanahoria|lechuga|zapallo|calabaza|anco|batata|zapallito|morron|pimiento|ajo\b|acelga|espinaca fresca|brocoli|frutilla|durazno fresco|palta|kiwi|pomelo|choclo fresco|verdura|fruta fresca|rucula|repollo|pepino|berenjena|apio|puerro|remolacha'),
-('Congelados',r'cong\.|pre fritas|mc ?cain|congelad|helado|prefrit|bastones|patitas|nuggets|bocaditos|medallon|pizza|empanadas? congel|tarta congel|vegetales congel'),
-('Panadería y galletitas',r'gall\.|gallet\.|oblea|past\.|pastillas|tic tac|alf\b|mix supremo|galletit|galleta|pan\b|pan lactal|lactal|bizcoch|tostada|budin|magdalena|alfajor|vainilla|bay biscuit|grisin|crackers|obleas|facturas|medialuna|prepizza|pan dulce|turron|chocolate|bombon|caramelo|chicle|golosin|confite|barra de cereal|turr'),
-('Limpieza',r'autobrillo|mata moscas|ceramicol|esencia|arom ambiente|detergente|lavandina|limpiador|limpia|desinfect|jabon (en polvo|liquido para ropa|para ropa)|jabon liq.*ropa|suavizante|quitaman|esponja|virulana|trapo|rejilla|escoba|secador|bolsa(s)? (de )?residuo|residuo|insecticida|repelente|raid|fuyi|cif\b|mr musculo|magistral|ayudin|desengras|cera\b|lustramuebles|aromatizante|desodorante de ambiente|poett|glade|lysoform|pastillas? (para )?inodoro|destapa|guantes|perfumina|blanqueador|vanish|skip|ariel|ala (matic|liquido|polvo)|zorro|drive'),
-('Perfumería e higiene',r'acond\.|shamp\.|\bsh\.|antitrans|\bdeo\b|p\.hig|toalla fem|protectores|\bob\b|cep\.dental|protect\.solar|cuchilla|shampoo|acondicion|jabon|desodorante|antitransp|pasta dental|crema dental|cepillo|enjuague|hilo dental|toallita|tampon|protector (diario|solar)|afeit|maquina de afeitar|gillette|crema (corporal|de manos|facial)|papel higien|panuelo|algodon|hisopo|maquillaje|esmalte|perfume|colonia|gel\b|tintura|coloracion|alcohol en gel|preservativ|talco|bano de crema'),
-('Hogar y almacenamiento',r'tupper|hermetic|recipiente|contenedor|frasco|bolsas? (zip|hermet|freezer)|film|papel (de )?aluminio|aluminio|rollo de cocina|servillet|vaso|plato|cubiert|pila|lampara|led\b|vela|encendedor|fosforo|carbon|bolsa|mantel|sarten|olla|taza|jarra|fuente|bandeja|cuchillo|repasador|toalla|broche|perch|cinta|pegamento|termo|set matero|bombilla'),
-('Almacén',r'fid\.|pure de|matecocido|endulzante|semola|cappuccino|nachos|coco rallado|polvo para hornear|fajitas|premezcla|pre mezcla|arroz|fideo|harina|aceite|azucar|yerba|cafe|\bte\b|mate cocido|cacao|sal\b|vinagre|mayonesa|ketchup|mostaza|salsa|pure de tomate|tomate triturado|tomate|lentej|poroto|garbanz|arveja|choclo|atun|caballa|sardina|durazno|anana|mermelada|miel|polenta|avena|cereal|copos|granola|caldo|sopa|condimento|especia|oregano|pimienta|aceituna|pickles|pasas|nuez|mani|almendra|semilla|levadura|polvo de hornear|gelatina|bizcochuelo|edulcorante|stevia|leche en polvo|snack|papas fritas|palitos|chizito|conserva|vegetal|ravioles secos|premezcla|rebozador|pan rallado|fecula|maicena|almidon|dulce de membrillo|batata en|dulce de batata'),
-]
-SECR=[(s,re.compile(r)) for s,r in SEC]
-def cat(t):
-    t=N(t)
-    for s,r in SECR:
-        if r.search(t):return s
-    return 'Bazar, ropa y otros'
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from categorias import cat,icono
 P=[]
 for e,dd in price.items():
     if len(dd)<4:continue
@@ -131,7 +113,8 @@ for e,dd in price.items():
         offers.append(o)
     if not offers:continue
     desc=re.sub(r'\s+',' ',prod[e][0]).strip();marca=prod[e][1].strip().title()
-    P.append([e,desc,marca,cat(desc+' '+marca),offers,len(dd)])
+    _s=cat(desc+' '+marca)
+    P.append([e,desc,marca,_s,offers,len(dd),icono(desc,_s)])
 P.sort(key=lambda x:-x[5])
 print(len(P),'productos en el catálogo')
 meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
@@ -140,5 +123,5 @@ try:
 except Exception:fecha_txt=fecha
 json.dump({'fecha':fecha_txt,'cadenas':chains,'suc':[[ci[s['c']],s['n'][:40],s['la'],s['lo'],s['dir'][:60]] for s in S]},open(os.path.join(OUT,'sucursales.json'),'w'),ensure_ascii=False,separators=(',',':'))
 with open(os.path.join(OUT,'productos.json'),'w') as f:
-    f.write('[\n'+',\n'.join(json.dumps(p[:5],ensure_ascii=False,separators=(',',':')) for p in P)+'\n]')
+    f.write('[\n'+',\n'.join(json.dumps(p[:5]+[p[6]],ensure_ascii=False,separators=(',',':')) for p in P)+'\n]')
 print('Listo:',OUT)
