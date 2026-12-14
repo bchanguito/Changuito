@@ -376,7 +376,7 @@ function drawTop(){
 // Fotos: Open Food Facts por código de barras, con caché en el navegador
 let FOT={};try{FOT=JSON.parse(localStorage.getItem('changuito-fotos')||'{}')}catch(e){}
 const colaF=[];let activos=0,guardarF=0;
-const ponerFoto=(el,u)=>{if(!u||el.dataset.ok)return;const im=new Image();im.className='ft-img';im.alt='';im.loading='lazy';im.onload=()=>{el.dataset.ok=1;el.textContent='';el.appendChild(im)};im.src=u};
+const ponerFoto=(el,u)=>{if(!u||el.dataset.ok)return;const im=new Image();im.className='ft-img';im.alt='';im.onload=()=>{el.dataset.ok=1;el.textContent='';el.appendChild(im)};im.src=u};
 function sigF(){while(activos<4&&colaF.length){const[e]=colaF.shift();activos++;
   fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=image_front_small_url').then(r=>r.ok?r.json():{}).then(j=>j.product&&j.product.image_front_small_url||'').catch(()=>null).then(u=>{activos--;if(u!==null){FOT[e]=u;clearTimeout(guardarF);guardarF=setTimeout(()=>{try{localStorage.setItem('changuito-fotos',JSON.stringify(FOT))}catch(x){}},800)}if(u)document.querySelectorAll(`[data-ean="${CSS.escape(e)}"]`).forEach(el=>ponerFoto(el,u));sigF()})}}
 const obsF='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const x of es){if(!x.isIntersecting)continue;obsF.unobserve(x.target);const e=x.target.dataset.ean;if(e in FOT)ponerFoto(x.target,FOT[e]);else if(/^\d{8,14}$/.test(e)&&!colaF.some(c=>c[0]===e)){colaF.push([e]);sigF()}}},{rootMargin:'200px'}):null;
