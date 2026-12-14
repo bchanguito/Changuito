@@ -1,0 +1,14 @@
+CHANGUITO PARA PEDIDOSYA - cómo instalarla (Chrome o Edge en la computadora)
+
+1. Descomprimí el archivo descargado (clic derecho > Extraer todo).
+2. Abrí Chrome y escribí en la barra:  chrome://extensions
+3. Arriba a la derecha, prendé "Modo de desarrollador".
+4. Tocá "Cargar descomprimida" y elegí la carpeta que extrajiste (la que tiene el archivo manifest.json).
+5. Abrí https://bchanguito.github.io/Changuito/ una vez (así la extensión sabe tu dirección).
+6. Entrá a https://www.pedidosya.com.ar/, iniciá sesión vos y abrí PedidosYa Market.
+   Debajo de cada producto vas a ver si está más barato en el súper o si conviene ahí.
+7. Volvé a Changuito: los precios leídos aparecen en la tienda "PedidosYa Market".
+   Cargá ahí tu % de descuento del trabajo y tu saldo a favor (Perfil > tiendas de barrio y apps).
+
+La extensión solo lee lo que ves en pantalla. No guarda contraseñas, no inicia sesión,
+no toca tu carrito y no compra nada. Los precios quedan guardados solo en tu navegador.
