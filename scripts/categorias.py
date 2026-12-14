@@ -470,7 +470,7 @@ ICONOS = [
     ('🪥', r'cepillo dent|cepillo de dient|dental|dentifric|hilo dental|colgate|oral'), ('🧻', r'papel higien|rollo de cocina|servillet|panuelo|toalla de papel'),
     ('🌸', r'perfume|colonia|eau de|fragancia|desodorante|antitransp|\bdeo\b|\bdes\b|aromatiz|difusor|sahumerio|esencia|pino'),
     ('💄', r'labial|maquill|esmalte|rimel|mascara de pest|delineador|base de|coloracion|tintura|koleston'),
-    ('🪒', r'afeit|gillette|prestobarba|maquinita|depil'), ('🩹', r'toalla fem|toallita|protector diario|tampon|apositos|curita|algodon|hisopo|preserv|alcohol'),
+    ('🪒', r'afeit|gillette|prestobarba|maquinita|depil'), ('🩹', r'toallas? fem|toallita|prot\.? ?diario|protector diario|tampon|apositos|curita|algodon|hisopo|preserv|alcohol'),
     ('🧽', r'esponja|virulana|fibra|rejilla|\bpano|trapo|franela|microfibra|guante'), ('🧹', r'escob|secador|mopa|balde|plumero|cabo'),
     ('🫧', r'limpia|lavandina|desinfect|cloro|quitaman|blanquea|lustra|cera\b|desengras|destapa|perfumina'),
     ('🗑️', r'residuo|consorcio'), ('🦟', r'insectic|repelente|raid|fuyi|mosquit|cucarach|hormig'),
