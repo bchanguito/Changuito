@@ -39,6 +39,27 @@ def tablas():
         yield {k:(lambda k=k:io.TextIOWrapper(inner.open(files[k]),encoding='utf-8-sig',errors='replace')) for k in ('comercio.csv','sucursales.csv','productos.csv')}
 
 NOMBRE={'Express':'Carrefour Express','Market':'Carrefour Market','Maxi':'Carrefour Maxi','Hipermercado Carrefour':'Carrefour Hiper','Supermercados DIA':'Día','COTO CICSA':'Coto','FARMACITY':'Farmacity','SIMPLICITY':'Simplicity','Changomas':'ChangoMás','HiperChangomas':'ChangoMás Hiper','SuperChangomas':'ChangoMás Super','DEHEZA S.A.I.C.F. e I.':'Deheza','Axion Energy':'Axion (estación)','Cooperativa Obrera Limitada de Consumo y Vivienda':'La Coope','La Anonima':'La Anónima'}
+PROMO_CACHE={}
+def promo_txt(t):
+    """Resume la leyenda de la promo: tipo (2x1, 2da al 70%, 25% off) | cantidad mínima | hasta."""
+    if t in PROMO_CACHE:return PROMO_CACHE[t]
+    u=unicodedata.normalize('NFD',t).encode('ascii','ignore').decode().lower()
+    n=1;tipo=''
+    m=re.search(r'\b([2-6])\s*x\s*([1-5])\b',u)
+    if m and int(m.group(2))<int(m.group(1)):tipo=f'{m.group(1)}x{m.group(2)}';n=int(m.group(1))
+    else:
+        m=re.search(r'(2do|2da|segund[oa]|2 ?da|2 ?do)(?: unidad| unid\.?)? al (\d{1,3}) ?%',u)
+        if m:tipo=f'2da al {m.group(2)}%';n=2
+        else:
+            m=re.search(r'llevando (\d)',u)
+            if m:n=int(m.group(1))
+            m2=re.search(r'(\d{1,2}) ?% (de )?(desc|off)',u)
+            if m2:tipo=f'{m2.group(1)}% off'
+    m=re.search(r'hasta (el )?(\d{1,2}/\d{1,2})',u) or re.search(r' al (\d{1,2}/\d{1,2})',u)
+    hasta=m.group(m.lastindex) if m else ''
+    if 'medio de pago' in u and 'cualquier' not in u:tipo=(tipo+' con medio de pago').strip()
+    PROMO_CACHE[t]=r=f'{tipo or "Precio promocional"}|{n}|{hasta}'
+    return r
 ban={};S=[];suc={};prod={};price=collections.defaultdict(dict)
 for t in tablas():
     for r in csv.DictReader(t['comercio.csv'](),delimiter='|'):
@@ -62,13 +83,13 @@ for t in tablas():
         if p<=0:continue
         e=r['id_producto']
         if e not in prod:prod[e]=(r['productos_descripcion'],r['productos_marca'])
-        pr=p
-        for pk in('productos_precio_unitario_promo1','productos_precio_unitario_promo2'):
+        pr=p;ley=''
+        for pk,lk in(('productos_precio_unitario_promo1','productos_leyenda_promo1'),('productos_precio_unitario_promo2','productos_leyenda_promo2')):
             try:
                 q=float(r.get(pk) or 0)
-                if 0<q<pr:pr=q
+                if 0<q<pr:pr=q;ley=promo_txt(r.get(lk) or '')
             except:pass
-        price[e][i]=(round(p),round(pr))
+        price[e][i]=(round(p),round(pr),ley)
 print(len(S),'sucursales,',len(prod),'productos')
 
 chains=sorted(set(s['c'] for s in S));ci={c:i for i,c in enumerate(chains)}
@@ -103,7 +124,11 @@ for e,dd in price.items():
     for c,l in byc.items():
         if len(l)<max(1,0.2*nsuc[c]):continue
         p=int(statistics.median(x[0] for x in l));pr=int(statistics.median(x[1] for x in l))
-        offers.append([ci[c],p,pr if pr<p else 0])
+        o=[ci[c],p,pr if pr<p else 0]
+        if pr<p:
+            leys=collections.Counter(x[2] for x in l if x[2])
+            if leys:o.append(leys.most_common(1)[0][0])
+        offers.append(o)
     if not offers:continue
     desc=re.sub(r'\s+',' ',prod[e][0]).strip();marca=prod[e][1].strip().title()
     P.append([e,desc,marca,cat(desc+' '+marca),offers,len(dd)])
