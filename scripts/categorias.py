@@ -35,7 +35,7 @@ HEAD_TXT = {
          'mortadela fiambre fiambres salchicha salchichas salchichon leberwurst paleta bondiola panceta lomito queso '
          'ravioles raviolon sorrentinos capeletis capelettinis noquis canelones lasagna tapas tapa pascualina '
          'chocolatada casancrem finlandia cremon reggianito sardo cheddar brie gouda fontina provolone roquefort '
-         'kefir untable sandwich sandwichs pate picadillo matambre arrollado hummus pastas tallarines fideos_frescos '
+         'kefir untable pate picadillo matambre arrollado hummus pastas tallarines fideos_frescos '
          'masa',
     CAR: 'carne carnes asado bife bifes nalga cuadril cuadrada peceto lomo vacio matambrito tapa_de_asado entrana '
          'colita osobuco roast falda picada milanesa milanesas pollo pollos pechuga pechugas suprema supremas '
@@ -51,7 +51,7 @@ HEAD_TXT = {
     CON: 'helado helados hela helad hel palito medallon medallones nuggets bocaditos bocadito patitas bastones '
          'prefritas prefritos pizza pizzas empanadas empanada tarta tartas congelado congelados formitas '
          'noisette rebozado rebozados mccain',
-    PAN: 'bobones bomb bombon_surt bocaditos_chocolate superbolls regaliz huevitos rocklets bananita bananitas pan panes panificados galletitas galletita galletas galleta gall galle gallet alfajor alfajores alf budin '
+    PAN: 'sandwich sandwichs oreo bobones bomb bombon_surt bocaditos_chocolate superbolls regaliz huevitos rocklets bananita bananitas pan panes panificados galletitas galletita galletas galleta gall galle gallet alfajor alfajores alf budin '
          'budines bizcochuelo bizcochos bizcocho tostadas tostada tost tostaditas madalenas magdalenas vainillas '
          'grisines crackers obleas oblea facturas medialunas medialuna prepizza pionono pandulce turron turrones '
          'chocolate chocolates choc choco bombon bombones caramelos caramelo caram chicle chicles gomitas chupetin '
