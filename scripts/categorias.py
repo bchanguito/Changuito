@@ -24,25 +24,25 @@ HEAD_TXT = {
          'mordillo bebe bebes',
     MAS: 'perro perros gato gatos mascota mascotas comedero bebedero piedras arena sanitaria dogchow catchow pedigree '
          'whiskas eukanuba sabrositos dogui gati excellent proplan collar correa rascador alim. pets dentastix',
-    BEBI: 'red_bull redbull anis moscato chardon tango_cabe cynar fernet campari spritz vino vinos vin gaseosa gaseosas agua aguas cerveza cervezas jugo jugos espumante espumantes champagne champana '
+    BEBI: 'americano terma fizz red_bull redbull anis moscato chardon tango_cabe cynar fernet campari spritz vino vinos vin gaseosa gaseosas agua aguas cerveza cervezas jugo jugos espumante espumantes champagne champana '
           'sidra whisky whiskey vodka gin ron fernet aperitivo amargo vermouth vermut licor licores tonica soda bebida '
           'bebidas energizante energizantes isotonica isotonico saborizada saborizadas gancia cinzano campari aperol '
           'malbec cabernet chardonnay syrah merlot torrontes coca pepsi sprite fanta levite cepita ades baggio aquarius '
           'powerade gatorade speed tequila cachaca grappa caipirinha coctel clericot frizze sangria jarabe '
           'cerv gaseos smart',
-    LAC: 'provola cremoso mascarpone queso_crema leche leches yogur yogurt yog yogures queso quesos qso ques muzzarella mozzarella mozarella provoleta ricota '
+    LAC: 'cremaleche provola cremoso mascarpone queso_crema leche leches yogur yogurt yog yogures queso quesos qso ques muzzarella mozzarella mozarella provoleta ricota '
          'ricotta manteca margarina crema cremas postre postres flan flanes dulce huevo huevos jamon salame salamin '
          'mortadela fiambre fiambres salchicha salchichas salchichon leberwurst paleta bondiola panceta lomito queso '
          'ravioles raviolon sorrentinos capeletis capelettinis noquis canelones lasagna tapas tapa pascualina '
          'chocolatada casancrem finlandia cremon reggianito sardo cheddar brie gouda fontina provolone roquefort '
          'kefir untable pate picadillo matambre arrollado hummus pastas tallarines fideos_frescos '
          'masa',
-    CAR: 'carne carnes asado bife bifes nalga cuadril cuadrada peceto lomo vacio matambrito tapa_de_asado entrana '
+    CAR: 'hot_dogs carne carnes asado bife bifes nalga cuadril cuadrada peceto lomo vacio matambrito tapa_de_asado entrana '
          'colita osobuco roast falda picada milanesa milanesas pollo pollos pechuga pechugas suprema supremas '
          'pata muslo alitas chorizo chorizos morcilla morcillas cerdo pechito costilla costillas carre solomillo '
          'merluza salmon pescado filet filete abadejo langostinos mariscos rinon higado mondongo chinchulines '
          'hamburguesa hamburguesas hamb nalga pernil cordero',
-    FRU: 'moras portobello champinon champinones hongos_frescos papa batata cebolla cebollas zanahoria zanahorias lechuga tomate tomates zapallo zapallito calabaza anco '
+    FRU: 'ensalada moras portobello champinon champinones hongos_frescos papa batata cebolla cebollas zanahoria zanahorias lechuga tomate tomates zapallo zapallito calabaza anco '
          'manzana manzanas banana bananas naranja naranjas mandarina mandarinas limon limones pera peras uva uvas '
          'durazno frutilla frutillas palta paltas kiwi pomelo melon sandia anana morron pimiento ajo acelga espinaca '
          'brocoli coliflor repollo pepino berenjena berenjenas apio puerro remolacha rucula perejil albahaca '
@@ -51,14 +51,14 @@ HEAD_TXT = {
     CON: 'helado helados hela helad hel palito medallon medallones nuggets bocaditos bocadito patitas bastones '
          'prefritas prefritos pizza pizzas empanadas empanada tarta tartas congelado congelados formitas '
          'noisette rebozado rebozados mccain',
-    PAN: 'sandwich sandwichs oreo bobones bomb bombon_surt bocaditos_chocolate superbolls regaliz huevitos rocklets bananita bananitas pan panes panificados galletitas galletita galletas galleta gall galle gallet alfajor alfajores alf budin '
+    PAN: 'past ciabatta sandwich sandwichs oreo bobones bomb bombon_surt bocaditos_chocolate superbolls regaliz huevitos rocklets bananita bananitas pan panes panificados galletitas galletita galletas galleta gall galle gallet alfajor alfajores alf budin '
          'budines bizcochuelo bizcochos bizcocho tostadas tostada tost tostaditas madalenas magdalenas vainillas '
          'grisines crackers obleas oblea facturas medialunas medialuna prepizza pionono pandulce turron turrones '
          'chocolate chocolates choc choco bombon bombones caramelos caramelo caram chicle chicles gomitas chupetin '
          'chupetines confites golosinas pastillas pastilla mogul rocklets tableta tabletas torta tortas donuts donut '
          'muffins brownie cookies pepas pastafrola chipa baguette lactal rosca huevo_de_pascua barrita barritas '
          'marroc bon_o_bon garrapinada garrapinadas merengue merengues colaciones',
-    LIM: 'desinf limpiador limpiadores limp limpia detergente detergentes lavandina lavandinas suavizante suav suavizantes '
+    LIM: 'deter autobrillo canasta_liquida deterg desinf limpiador limpiadores limp limpia detergente detergentes lavandina lavandinas suavizante suav suavizantes '
          'quitamanchas esponja esponjas virulana trapo trapos rejilla rejillas pano panos escoba escobas escobillon '
          'escobilla escobillas secador mopa balde baldes insecticida insecticidas repelente raid fuyi cif ayudin '
          'desengrasante cera ceras lustramuebles aromatizante aromatizantes aromatizador aromatiz aromati aromat arom '
@@ -66,7 +66,7 @@ HEAD_TXT = {
          'limpiavidrios guantes guante plumero franela microfibra sopapa hormiguicida cucarachicida mata '
          'difusor difusores esencia esencias sahumerio sahumerios sahum pino iniciador apresto lavarropas_liq '
          'cloro antihumedad quitasarro procenex odex mr poett glade lysoform harpic pinoluz',
-    PER: 'higienico aco des masc mascarilla_capilar sales_de_bano colgate oral_b listerine shampoo shampoos sha shamp sh acondicionador acondicionadores acond acondic acondicion jabon jabones jab '
+    PER: 'mascara_p body_splash color_perm higienico aco des masc mascarilla_capilar sales_de_bano colgate oral_b listerine shampoo shampoos sha shamp sh acondicionador acondicionadores acond acondic acondicion jabon jabones jab '
          'desodorante desodorantes desod deo antitranspirante antitrans antitransp crema_dental dentifrico '
          'enjuague cepillo hilo_dental toallitas_femeninas tampones tampon protectores apositos afeitadora afeitar '
          'maquinita gillette prestobarba espuma_de_afeitar perfume perfumes colonia eau parfum fragancia '
@@ -86,7 +86,7 @@ HEAD_TXT = {
          'escurreplatos tender cinta cintas pegamento adhesivo papel_aluminio aluminio dispenser tarro tarros pote '
          'potes cafetera tostadora licuadora batidora microondas airfryer sandwichera pava_electrica plancha '
          'toallon toallones sabana sabanas almohada almohadas acolchado frazada manta cortina felpudo alfombra',
-    ALM: 'canela laurel nuez_moscada curry curcuma paprika tomillo romero ajo_en_polvo especia jalea jaleas tirabuzon mostacholes cintitas spaghetti tallarin tallarines mostachol fusiles mono monos ditalini dedalitos municiones coditos tirabuzones lentejones fortisip ensure alfajorcitos mix_patagonico cono conos krachitos kesitas pringles lays doritos cheetos chizitos saladix maiz pochoclo cuadraditos discos_de_arroz galletas_de_arroz tostex aceitunas anana ananas duraznos_en_almibar arroz_con chia lino quinoa amaranto sales_minerales_cocina arroz fideos fideo fid harina harinas aceite aceites azucar yerba yerbas cafe te mate_cocido matecocido '
+    ALM: 'resaltador_de mayo pre_mezcla premezcla canela laurel nuez_moscada curry curcuma paprika tomillo romero ajo_en_polvo especia jalea jaleas tirabuzon mostacholes cintitas spaghetti tallarin tallarines mostachol fusiles mono monos ditalini dedalitos municiones coditos tirabuzones lentejones fortisip ensure alfajorcitos mix_patagonico cono conos krachitos kesitas pringles lays doritos cheetos chizitos saladix maiz pochoclo cuadraditos discos_de_arroz galletas_de_arroz tostex aceitunas anana ananas duraznos_en_almibar arroz_con chia lino quinoa amaranto sales_minerales_cocina arroz fideos fideo fid harina harinas aceite aceites azucar yerba yerbas cafe te mate_cocido matecocido '
          'cacao sal vinagre aceto mayonesa ketchup mostaza salsa salsas pure tomate_triturado lentejas porotos '
          'poroto garbanzos arvejas atun caballa sardinas mermelada mermeladas merm miel polenta avena cereal cereales '
          'copos granola caldo caldos sopa sopas condimento condimentos especias oregano pimienta pimenton comino '
@@ -180,7 +180,7 @@ def especial(w, t):
             return PER
         return HOG
     if w == 'papel':
-        if re.search(r'higien', t):
+        if re.search(r'higien|\bhig\b', t):
             return PER
         if re.search(r'aluminio|manteca|film|cocina|horno|parchment|encerado', t):
             return HOG
@@ -339,6 +339,12 @@ def especial(w, t):
         if re.search(r'sintetico|pintura|metal|madera|latex|litro|\blt\b|\b1 ?l\b|4 ?l\b', t):
             return BAZ
         return PER
+    if w == 'pinza' and re.search(r'depil|ceja|cutic', t):
+        return PER
+    if w == 'media' and re.search(r'barra|pan\b|integral|luna', t):
+        return PAN
+    if w == 'carpa':
+        return CAR if re.search(r'congel|eviscer|\bkg\b|pescado', t) else BAZ
     if w in ('repuesto', 'repuestos', 'rep'):
         return None  # mirar la palabra siguiente
     if w in ('juego', 'juegos', 'jgo', 'jue', 'jueg'):
@@ -391,11 +397,19 @@ def ajuste(s, t):
     if s in (FRU, ALM, CAR) and re.search(r'\bcongelad[oa]s?\b|\bcong\b|\(cong\)', t):
         return CON
     if s == FRU:
+        if re.search(r'\bbot\b|\blat\b|\bcc\b|\bml\b|\bltr?\b|fizz|gaseosa|vodka|\bpet\b', t) and not re.search(r'congel|\bkg\b', t):
+            return BEBI
+        if re.search(r'\bpast\b|gomit|caramel|mogul', t):
+            return PAN
+        if re.search(r'swift|mc ?cain|corte tradicional|bastones|noisette', t):
+            return CON
+        if re.search(r'\bcrema\b|\bdp\b|\bdoy\b|en grano|amarilla bulnez|y arvejas', t):
+            return ALM
         if re.search(r'chocolate|\bchoc\b|banad', t):
             return PAN
         if re.search(r'aroma|pinito|aromat|perfum|esmalte|guante|plato', t):
             return LIM if re.search(r'aroma|pinito|aromat|perfum', t) else BAZ
-        if re.search(r'\blat\b|\blata\b|deshidrat|\bsob\b|untable|mitades|almibar|conserva|triturad|frasco|\bfco\b|desecad|rellenas|mermelada|jugo|\bdce\b|dulce|salsa|pure|polvo|seco|secas', t):
+        if re.search(r'\blat\b|\blata\b|deshidrat|\bsob\b|untable|mitades|almibar|conserva|triturad|frasco|\bfco\b|desecad|rellenas|mermelada|\bdce\b|dulce|salsa|pure|polvo|seco|secas', t):
             return ALM
     if s == CAR and re.search(r'\batun|anchoa|sardina|caballa|\blat\b|\blata\b|soja|vegetal', t):
         return ALM
