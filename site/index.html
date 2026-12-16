@@ -148,6 +148,32 @@ nav.bn button[aria-current=page] svg{background:var(--lime);border-radius:50%;pa
 #extAviso ol{margin:4px 0 12px;padding-left:20px;font-size:14px;line-height:1.6}#extAviso code{background:#f4f1ea;border-radius:6px;padding:1px 6px}
 #extAviso .fila{display:flex;gap:8px;flex-wrap:wrap}#extAviso .fila>*{flex:1 1 140px;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:11px 14px;font:600 15px Inter,sans-serif;cursor:pointer}
 #extAviso .si{background:var(--lime,#a6cb52);color:#1f2618}#extAviso .no{background:#f4f1ea;color:#36432a}
+.li,.pc{cursor:pointer}
+#ficha{position:fixed;inset:0;z-index:65;background:#1f261899;display:flex;align-items:flex-end;justify-content:center}
+#ficha .hj{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:0 16px 24px;animation:sube .28s ease both}
+@keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#ficha .cab{position:sticky;top:0;background:var(--bg);display:flex;gap:12px;align-items:center;padding:16px 0 12px;z-index:1}
+#ficha .cab .th{flex:none;width:64px;height:64px;border-radius:16px}
+#ficha .cab .th .emo{font-size:32px}
+#ficha .cab h2{font-size:17px;line-height:1.25;margin:0}
+#ficha .cab small{color:var(--mut);font-size:13px}
+#ficha .x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);font-size:20px;cursor:pointer;color:var(--ink)}
+#ficha h3{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:18px 0 8px}
+.cal{display:flex;flex-wrap:wrap;gap:8px}
+.cal .ch{background:var(--card);border-radius:14px;padding:10px 12px;flex:1 1 150px}
+.cal .ch b{display:block;font-size:15px}.cal .ch span{font-size:13px;color:var(--mut)}
+.cal .lider b{color:#3b7d1f}.cal .propia b{color:#1f5f9e}.cal .otra b{color:#8a6d00}
+.ns{display:inline-flex;gap:2px;margin-top:4px}.ns i{font-style:normal;font-weight:800;font-size:12px;width:22px;height:22px;display:grid;place-items:center;border-radius:5px;color:#fff;opacity:.35}
+.ns i.on{opacity:1;transform:scale(1.18)}
+.tr{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.tr .tn{font-weight:600}.tr .td{font-size:12.5px;color:var(--mut)}
+.tr .tp{font-weight:700;font-size:18px;text-align:right}.tr .tk{font-size:12.5px;color:var(--mut);text-align:right}
+.tr.mejor{outline:2px solid var(--lime)}
+.tr .pm{grid-column:1/-1;font-size:13px;color:var(--red);font-weight:600}
+.tr s{color:var(--mut);font-weight:400;font-size:13px;margin-right:4px}
+.alt{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.alt .th{flex:none;width:44px;height:44px;border-radius:12px}.alt .th .emo{font-size:22px}
+.alt div{flex:1;font-size:13.5px;line-height:1.3}.alt b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -510,6 +536,81 @@ all();
     all();
   }catch(e){$('top').innerHTML='<p class="empty">No se pudo cargar el catálogo. Recargá la página.</p>';$('fuente').textContent='No se pudieron cargar los precios.'}
 })();
+// ---------- Ficha de producto: precio en cada tienda, promos, precio por kilo/litro y calidad ----------
+const tamV=p=>{const m=/^([\d.]+)(g|ml|u|m)$/.exec(p[6]||'');if(!m)return null;const v=+m[1];if(m[2]!=='u'&&v<3)return null;return{v,u:m[2]}};
+const porU=(pr,tm)=>!tm?null:tm.u==='g'?{v:pr/tm.v*1000,t:'kg'}:tm.u==='ml'?{v:pr/tm.v*1000,t:'litro'}:tm.u==='m'?{v:pr/tm.v,t:'metro'}:tm.v>1?{v:pr/tm.v,t:'unidad'}:null;
+const nro=n=>n.toLocaleString('es-AR',{maximumFractionDigits:2});
+const tamTxt=tm=>!tm?'':tm.u==='g'?(tm.v>=1000?nro(tm.v/1000)+' kg':nro(tm.v)+' g'):tm.u==='ml'?(tm.v>=1000?nro(tm.v/1000)+' L':nro(tm.v)+' ml'):tm.u==='m'?nro(tm.v)+' m':nro(tm.v)+(tm.v===1?' unidad':' unidades');
+const PROPIAS=/^(carrefour|d[ií]a\b|check\b|coto\b|great value|cuisine ?& ?co|jumbo|vea\b|disco\b|changomas|nuestra|simplicity|farmacity|cooperativa|la an[oó]nima|best\b|cuidado con el precio)/i;
+const NOALIM=['Limpieza','Perfumería e higiene','Hogar y almacenamiento','Bazar, ropa y otros','Mascotas'];
+let LIDER=null;
+const tipoP=p=>N(p[1]).split(/[^a-z]+/).filter(w=>w.length>2)[0]||'';
+// marca líder = una de las 3 marcas con más presencia en las góndolas para ese tipo de producto (aceite, yerba, leche…)
+function lideres(){if(LIDER)return LIDER;const sc={};for(const p of P){const b=(p[2]||'').trim().toLowerCase();if(!b||PROPIAS.test(b))continue;const k=p[3]+'|'+tipoP(p);(sc[k]=sc[k]||{})[b]=(sc[k][b]||0)+p[4].length}
+  LIDER=new Set();for(const k in sc){const l=Object.entries(sc[k]).sort((a,b)=>b[1]-a[1]);if(l.length<3)continue;l.slice(0,3).forEach(([b])=>LIDER.add(k+'|'+b))}return LIDER}
+function calidad(p){const b=(p[2]||'').trim();
+  if(PROPIAS.test(b))return{c:'propia',t:'Marca propia del súper',d:'Hecha para la cadena: suele ser la más barata.'};
+  if(lideres().has(p[3]+'|'+tipoP(p)+'|'+b.toLowerCase()))return{c:'lider',t:'Marca líder',d:'De las más vendidas en '+(tipoP(p)||p[3])+'.'};
+  return{c:'otra',t:'Segunda marca',d:'Menos conocida: puede convenir en precio.'}}
+const NOVA=['','Sin procesar o mínimamente procesado','Ingrediente para cocinar','Alimento procesado','Ultraprocesado'];
+const NSC={a:'#038141',b:'#85bb2f',c:'#fecb02',d:'#ee8100',e:'#e63e11'};
+const NUT={};
+function pintarNut(e){const el=document.getElementById('fNut');if(!el)return;const n=NUT[e];
+  if(n===undefined){el.innerHTML='<b>Información nutricional</b><span>Buscando…</span>';return}
+  const g=n&&n.nutriscore_grade&&NSC[n.nutriscore_grade]?n.nutriscore_grade:null,nv=n&&+n.nova_group;
+  if(!g&&!nv){el.innerHTML='<b>Información nutricional</b><span>Sin datos para este producto.</span>';return}
+  el.innerHTML='<b>Información nutricional</b>'+(g?`<span>Nutri-Score ${g.toUpperCase()}</span><div class="ns" aria-label="Nutri-Score ${g.toUpperCase()}">${'abcde'.split('').map(x=>`<i style="background:${NSC[x]}" class="${x===g?'on':''}">${x.toUpperCase()}</i>`).join('')}</div>`:'')+(nv?`<span style="display:block;margin-top:4px">Procesamiento: ${NOVA[nv]||''}</span>`:'')}
+function cargarNut(e){if(NUT[e]!==undefined)return pintarNut(e);pintarNut(e);
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=nutriscore_grade,nova_group').then(r=>r.ok?r.json():{}).then(j=>{NUT[e]=j.product||null}).catch(()=>{NUT[e]=null}).then(()=>pintarNut(e))}
+
+// precio de cada tienda cercana para el producto, con su promo y el precio por kilo/litro
+function filasTiendas(p){const tm=tamV(p),out=[];
+  for(const t of tiendasCerca()){
+    if(t.barrio){const v=+t.barrio.precios[p[0]];if(v>0)out.push({t,lista:v,mejor:v,pu:porU(v,tm)});continue}
+    const o=p[4].find(o=>o[0]===t.c);if(!o)continue;
+    const r={t,lista:o[1],mejor:o[1],pu:porU(o[1],tm)};
+    if(o[2]){r.promo=pInfo(o);r.pp=o[2];r.puP=porU(o[2],tm);if(r.promo.n===1)r.mejor=Math.min(o[1],o[2])}
+    out.push(r)}
+  return out.sort((a,b)=>a.mejor-b.mejor||a.t.d-b.t.d)}
+const promoTxt=r=>{const x=r.promo;const h=x.h?` · hasta el ${esc(x.h)}`:'';
+  if(x.n>1)return `${esc(x.t)}: llevando ${x.n} pagás ${fmt(r.pp)} c/u${r.puP?` (${fmt(r.puP.v)} el ${r.puP.t})`:''}${h}`;
+  return `${esc(x.t)}${h}`};
+
+// mismo tipo de producto que rinde más (más barato por kilo/litro) cerca tuyo
+function rindeMas(p,base){const tm=tamV(p);if(!base||!tm||tm.u==='u')return[];
+  const tipo=tipoP(p);if(!tipo)return[];const out=[];
+  for(const q of P){if(q===p||q[3]!==p[3])continue;const t2=tamV(q);if(!t2||t2.u!==tm.u)continue;
+    if(tipoP(q)!==tipo)continue;
+    const m=desde(q);if(!m)continue;const pu=porU(m.pr,t2);if(pu&&pu.v<base.v*0.97)out.push({q,m,pu})}
+  return out.sort((a,b)=>a.pu.v-b.pu.v).slice(0,3)}
+
+function abrirFicha(e){const p=PI.get(e);if(!p)return;cerrarFicha(true);
+  const tm=tamV(p),cal=calidad(p),fs=filasTiendas(p),best=fs[0];
+  const baseU=best?(best.puP&&best.promo&&best.promo.n===1?best.puP:best.pu):null;
+  const alts=rindeMas(p,baseU),enC=st.cart[p[0]];
+  const d=document.createElement('div');d.id='ficha';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',p.nm);
+  d.innerHTML=`<div class="hj"><div class="cab">${tile('th',p)}<div><h2>${esc(p.nm)}</h2><small>${esc(p[2]||'')}${tm?' · '+tamTxt(tm):''} · ${esc(p[3])}</small></div><button class="x" data-cerrar aria-label="Cerrar">×</button></div>
+  <h3>Calidad</h3><div class="cal"><div class="ch ${cal.c}"><b>${cal.t}</b><span>${cal.d}</span></div>${NOALIM.includes(p[3])?'':'<div class="ch" id="fNut"></div>'}</div>
+  <h3>Precio en cada tienda${tm&&tm.u!=='u'?' y por '+(tm.u==='g'?'kilo':tm.u==='ml'?'litro':'metro'):''}</h3>
+  ${fs.length?fs.map((r,i)=>`<div class="tr${i===0?' mejor':''}"><div><div class="tn">${esc(r.t.nombre)}${i===0?' · <span style="color:#3b7d1f">más barato</span>':''}</div><div class="td">${r.t.d?kmT(r.t.d):r.t.barrio&&r.t.barrio.app?'Delivery':'Comercio de barrio'}</div></div>
+    <div><div class="tp">${r.promo&&r.promo.n===1?`<s>${fmt(r.lista)}</s>${fmt(r.pp)}`:fmt(r.lista)}</div>${(r.promo&&r.promo.n===1?r.puP:r.pu)?`<div class="tk">${fmt((r.promo&&r.promo.n===1?r.puP:r.pu).v)} el ${(r.pu||r.puP).t}</div>`:''}</div>
+    ${r.promo?`<div class="pm">🏷️ ${promoTxt(r)}</div>`:''}</div>`).join(''):'<p class="empty">No se vende en las tiendas cercanas. Subí el radio en Perfil.</p>'}
+  ${alts.length?`<h3>Rinden más (mismo tipo, más barato por ${baseU.t})</h3>${alts.map(a=>`<div class="alt" data-ficha="${esc(a.q[0])}">${tile('th',a.q)}<div>${esc(a.q.nm)}<br><b>${fmt(a.pu.v)} el ${a.pu.t}</b> · ${fmt(a.m.pr)} en ${esc(a.m.t.nombre)}</div></div>`).join('')}`:''}
+  <div style="margin-top:16px">${enC?`<button class="btn ghost w" data-cerrar>✓ Ya está en tu carrito (${enC})</button>`:`<button class="btn w" data-add="${esc(p[0])}" data-cerrar>Agregar al carrito</button>`}</div></div>`;
+  document.body.appendChild(d);document.body.style.overflow='hidden';
+  if(!NOALIM.includes(p[3]))cargarNut(p[0]);
+  if(typeof fotos==='function')fotos();
+  d.querySelector('.x').focus()}
+function cerrarFicha(){const d=document.getElementById('ficha');if(d){d.remove();document.body.style.overflow=''}}
+document.addEventListener('click',e=>{
+  const f=document.getElementById('ficha');
+  if(f){if(e.target===f||e.target.closest('[data-cerrar]')){setTimeout(cerrarFicha,0);return}
+    const a=e.target.closest('[data-ficha]');if(a){abrirFicha(a.dataset.ficha);return}return}
+  if(e.target.closest('button,a,input,select,label'))return;
+  const c=e.target.closest('.li,.pc');if(!c||c.closest('#barra'))return;
+  const x=c.querySelector('[data-ean]');if(x)abrirFicha(x.dataset.ean)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarFicha()});
+
 }
 
 // Ofrece instalar la extensión de PedidosYa (solo Chrome/Edge de computadora, si no está instalada)
