@@ -7,6 +7,7 @@ OUT=sys.argv[1] if len(sys.argv)>1 else 'site/data'
 os.makedirs(OUT,exist_ok=True)
 # Zona que cubre la app: AMBA (CABA y Gran Buenos Aires)
 LAT=(-35.2,-34.2);LON=(-59.2,-57.8)
+DIAS={'lunes':0,'martes':1,'miercoles':2,'jueves':3,'viernes':4,'sabado':5,'domingo':6}
 
 def get(url):
     req=urllib.request.Request(url,headers={'User-Agent':'Changuito/1.0 (github.com/bchanguito/Changuito)'})
@@ -40,6 +41,43 @@ def tablas():
 
 NOMBRE={'Express':'Carrefour Express','Market':'Carrefour Market','Maxi':'Carrefour Maxi','Hipermercado Carrefour':'Carrefour Hiper','Supermercados DIA':'Día','COTO CICSA':'Coto','FARMACITY':'Farmacity','SIMPLICITY':'Simplicity','Changomas':'ChangoMás','HiperChangomas':'ChangoMás Hiper','SuperChangomas':'ChangoMás Super','DEHEZA S.A.I.C.F. e I.':'Deheza','Axion Energy':'Axion (estación)','Cooperativa Obrera Limitada de Consumo y Vivienda':'La Coope','La Anonima':'La Anónima'}
 PROMO_CACHE={}
+# Tamaño del envase para calcular precio por kilo / litro: "500g", "1500ml", "6u", "30m"
+UMED={'GRM':('g',1),'GR':('g',1),'G':('g',1),'GRS':('g',1),'KGM':('g',1000),'KG':('g',1000),'KGR':('g',1000),
+      'CM3':('ml',1),'ML':('ml',1),'MLT':('ml',1),'CC':('ml',1),'LTR':('ml',1000),'LT':('ml',1000),'L':('ml',1000),
+      'UNI':('u',1),'UN':('u',1),'U':('u',1),'MTR':('m',1),'MT':('m',1),'M':('m',1),'MTS':('m',1)}
+def _tam(q,u,lista=None,pref=None):
+    try:q=float(str(q).replace(',','.'))
+    except:return None
+    m=UMED.get(str(u or '').strip().upper())
+    if not m or q<=0:return None
+    v=q*m[1]
+    # Algunas cadenas informan la cantidad de referencia (1 kg, 1 l, 100 g) y no el envase:
+    # en ese caso el envase sale de precio de lista / precio por unidad de referencia.
+    if m[0] in('g','ml','m') and v in(1,10,100,1000):
+        try:
+            lista=float(lista);pref=float(pref)
+            if lista>0 and pref>0:v=lista/pref*v
+        except:pass
+    if v<3 and m[0] in('g','ml','m'):return None  # valores absurdos (referencia mal informada)
+    v=float('%.3g'%v)
+    return (str(int(v)) if v==int(v) else ('%g'%v))+m[0]
+tams=collections.defaultdict(collections.Counter)
+_RT=re.compile(r'(\d+(?:[.,]\d+)?)\s*(kgm|kg|kgr|grm|grs|gr|g|mlt|ml|cc|cm3|cmq|ltr|lts|lt|l)\b',re.I)
+def tam_desc(d):
+    # tamaño escrito en el nombre ("BOT 400 ML", "X 1,5 LT"): es lo más confiable cuando está
+    m=None
+    for m in _RT.finditer(d):pass
+    if not m:return None
+    n=m.group(1);n=n.replace(',','') if re.fullmatch(r'\d,\d{3}',n) else n.replace(',','.')
+    v=float(n);u=m.group(2).lower()
+    if u in('kgm','kg','kgr'):v*=1000;b='g'
+    elif u in('grm','grs','gr','g'):b='g'
+    elif u in('ltr','lts','lt','l'):v*=1000;b='ml'
+    else:b='ml'
+    if v<=0:return None
+    v=float('%.3g'%v)
+    return (str(int(v)) if v==int(v) else ('%g'%v))+b
+
 def promo_txt(t):
     """Resume la leyenda de la promo: tipo (2x1, 2da al 70%, 25% off) | cantidad mínima | hasta."""
     if t in PROMO_CACHE:return PROMO_CACHE[t]
@@ -83,6 +121,8 @@ for t in tablas():
         if p<=0:continue
         e=r['id_producto']
         if e not in prod:prod[e]=(r['productos_descripcion'],r['productos_marca'])
+        tq=_tam(r.get('productos_cantidad_referencia'),r.get('productos_unidad_medida_referencia'),r.get('productos_precio_lista'),r.get('productos_precio_referencia'))
+        if tq:tams[e][tq]+=1
         pr=p;ley=''
         for pk,lk in(('productos_precio_unitario_promo1','productos_leyenda_promo1'),('productos_precio_unitario_promo2','productos_leyenda_promo2')):
             try:
@@ -114,7 +154,7 @@ for e,dd in price.items():
     if not offers:continue
     desc=re.sub(r'\s+',' ',prod[e][0]).strip();marca=prod[e][1].strip().title()
     _s=cat(desc+' '+marca)
-    P.append([e,desc,marca,_s,offers,len(dd),icono(desc,_s)])
+    P.append([e,desc,marca,_s,offers,len(dd),icono(desc,_s),tam_desc(desc) or (tams[e].most_common(1)[0][0] if tams[e] else '')])
 P.sort(key=lambda x:-x[5])
 print(len(P),'productos en el catálogo')
 meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
@@ -123,7 +163,7 @@ try:
 except Exception:fecha_txt=fecha
 json.dump({'fecha':fecha_txt,'cadenas':chains,'suc':[[ci[s['c']],s['n'][:40],s['la'],s['lo'],s['dir'][:60]] for s in S]},open(os.path.join(OUT,'sucursales.json'),'w'),ensure_ascii=False,separators=(',',':'))
 with open(os.path.join(OUT,'productos.json'),'w') as f:
-    f.write('[\n'+',\n'.join(json.dumps(p[:5]+[p[6]],ensure_ascii=False,separators=(',',':')) for p in P)+'\n]')
+    f.write('[\n'+',\n'.join(json.dumps(p[:5]+[p[6],p[7]],ensure_ascii=False,separators=(',',':')) for p in P)+'\n]')
 print('Listo:',OUT)
 
 # Empaqueta la extensión de PedidosYa para que la app la ofrezca para descargar.
