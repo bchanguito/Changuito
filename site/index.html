@@ -302,6 +302,16 @@ let st={zona:0,radio:10,maxt:2,promo:1,pers:4,scr:'inicio',vista:'carrito',plan:
 try{const s=JSON.parse(localStorage.getItem('changuito3')||'null');if(s)st={...st,...s,q:'',scr:'inicio'}}catch(e){}
 let casa=null;try{casa=JSON.parse(localStorage.getItem('changuito-casa')||'null')}catch(e){}
 let BAR=[];try{BAR=JSON.parse(localStorage.getItem('changuito-barrio')||'[]')}catch(e){}
+// Agregar un comercio desde un link: #agregar=<JSON en base64> (ej. un mayorista con su ubicación)
+(()=>{const m=location.hash.match(/^#agregar=([A-Za-z0-9_\-+\/=%]+)/);if(!m)return;let c=null;
+try{const b=atob(decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/'));c=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0))))}catch(e){}
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+if(!c||!c.nombre)return;let b=BAR.find(x=>(x.nombre||'').toLowerCase()===String(c.nombre).toLowerCase());
+if(!b){b={id:'b'+Date.now(),nombre:String(c.nombre),ub:'',precios:{},app:false,pct:0,tope:0,saldo:0,envio:0};BAR.push(b)}
+if(Array.isArray(c.ub)&&c.ub.length===2)b.ub=[+c.ub[0],+c.ub[1]];if(c.dir)b.dir=String(c.dir);if(c.mayorista)b.mayorista=true;
+if(c.precios&&typeof c.precios==='object')for(const k in c.precios)if(+c.precios[k]>0)b.precios[k]=+c.precios[k];
+try{localStorage.setItem('changuito-barrio',JSON.stringify(BAR))}catch(e){}
+setTimeout(()=>{const d=document.createElement('div');d.textContent='✓ Agregamos "'+b.nombre+'" a tus comercios. Cargale los precios en Perfil.';d.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:70;background:#36432a;color:#fff;padding:12px 18px;border-radius:999px;font:600 14px Inter,sans-serif;box-shadow:0 6px 20px #0004;max-width:92vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)},800)})();
 const save=()=>{try{localStorage.setItem('changuito3',JSON.stringify(st));localStorage.setItem('changuito-barrio',JSON.stringify(BAR));localStorage.setItem('changuito-casa',JSON.stringify(casa))}catch(e){}};
 
 $('zona').innerHTML='<option value="casa">Mi dirección</option>'+ZONAS.map((z,i)=>`<option value="${i}">${z[0]}</option>`).join('');
