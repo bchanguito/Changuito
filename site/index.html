@@ -454,10 +454,16 @@ function drawTop(){
 }
 // Fotos: Open Food Facts por código de barras, con caché en el navegador
 let FOT={};try{FOT=JSON.parse(localStorage.getItem('changuito-fotos')||'{}')}catch(e){}
-const colaF=[];let activos=0,guardarF=0;
+const colaF=[];let activos=0,guardarF=0,pausaF=0,ultF=0,timerF=0;
+// las fotos que fallaron por exceso de consultas quedaron guardadas como "sin foto": se vuelven a buscar una vez
+try{if(!localStorage.getItem('changuito-fotos-v2')){for(const k in FOT)if(!FOT[k])delete FOT[k];localStorage.setItem('changuito-fotos',JSON.stringify(FOT));localStorage.setItem('changuito-fotos-v2','1')}}catch(e){}
 const ponerFoto=(el,u)=>{if(!u||el.dataset.ok)return;const im=new Image();im.className='ft-img';im.alt='';im.onload=()=>{el.dataset.ok=1;el.textContent='';el.style.background='#fff';el.appendChild(im)};im.src=u};
-function sigF(){while(activos<4&&colaF.length){const[e]=colaF.shift();activos++;
-  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=image_front_small_url').then(r=>r.ok?r.json():{}).then(j=>j.product&&j.product.image_front_small_url||'').catch(()=>null).then(u=>{activos--;if(u!==null){FOT[e]=u;clearTimeout(guardarF);guardarF=setTimeout(()=>{try{localStorage.setItem('changuito-fotos',JSON.stringify(FOT))}catch(x){}},800)}if(u)document.querySelectorAll(`[data-ean="${CSS.escape(e)}"]`).forEach(el=>ponerFoto(el,u));sigF()})}}
+function sigF(){
+  // Open Food Facts acepta ~100 consultas por minuto: espaciamos los pedidos y, si responde 429 (demasiadas), pausamos y reintentamos sin marcar el producto como "sin foto"
+  if(Date.now()<pausaF){clearTimeout(timerF);timerF=setTimeout(sigF,pausaF-Date.now()+50);return}
+  while(activos<3&&colaF.length){const espera=ultF+700-Date.now();if(espera>0){clearTimeout(timerF);timerF=setTimeout(sigF,espera);return}
+  const x=colaF.shift(),[e]=x;if(e in FOT)continue;activos++;ultF=Date.now();
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=image_front_small_url').then(r=>{if(r.status===429||r.status>=500){pausaF=Date.now()+30000;colaF.unshift(x);throw 0}return r.status===404?{}:r.ok?r.json():Promise.reject()}).then(j=>j.product&&j.product.image_front_small_url||'').catch(()=>null).then(u=>{activos--;if(u!==null){FOT[e]=u;clearTimeout(guardarF);guardarF=setTimeout(()=>{try{localStorage.setItem('changuito-fotos',JSON.stringify(FOT))}catch(x){}},800)}if(u)document.querySelectorAll(`[data-ean="${CSS.escape(e)}"]`).forEach(el=>ponerFoto(el,u));sigF()})}}
 const obsF='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const x of es){if(!x.isIntersecting)continue;obsF.unobserve(x.target);const e=x.target.dataset.ean;if(e in FOT)ponerFoto(x.target,FOT[e]);else if(/^\d{8,14}$/.test(e)&&!colaF.some(c=>c[0]===e)){colaF.push([e]);sigF()}}},{rootMargin:'200px'}):null;
 function fotos(){document.querySelectorAll('[data-ean]:not([data-ok])').forEach(el=>{const e=el.dataset.ean;if(e in FOT)ponerFoto(el,FOT[e]);else if(obsF)obsF.observe(el)})}
 function drawPasos(){const dir=!!casa?.ll,n=Object.keys(st.cart).length;
@@ -561,7 +567,7 @@ function pintarNut(e){const el=document.getElementById('fNut');if(!el)return;con
   if(!g&&!nv){el.innerHTML='<b>Información nutricional</b><span>Sin datos para este producto.</span>';return}
   el.innerHTML='<b>Información nutricional</b>'+(g?`<span>Nutri-Score ${g.toUpperCase()}</span><div class="ns" aria-label="Nutri-Score ${g.toUpperCase()}">${'abcde'.split('').map(x=>`<i style="background:${NSC[x]}" class="${x===g?'on':''}">${x.toUpperCase()}</i>`).join('')}</div>`:'')+(nv?`<span style="display:block;margin-top:4px">Procesamiento: ${NOVA[nv]||''}</span>`:'')}
 function cargarNut(e){if(NUT[e]!==undefined)return pintarNut(e);pintarNut(e);
-  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=nutriscore_grade,nova_group').then(r=>r.ok?r.json():{}).then(j=>{NUT[e]=j.product||null}).catch(()=>{NUT[e]=null}).then(()=>pintarNut(e))}
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(e)+'.json?fields=nutriscore_grade,nova_group').then(r=>{if(r.status===429)throw 0;return r.ok?r.json():{}}).then(j=>{NUT[e]=j.product||null}).catch(()=>{NUT[e]=null;setTimeout(()=>{delete NUT[e]},60000)}).then(()=>pintarNut(e))}
 
 // precio de cada tienda cercana para el producto, con su promo y el precio por kilo/litro
 function filasTiendas(p){const tm=tamV(p),out=[];
